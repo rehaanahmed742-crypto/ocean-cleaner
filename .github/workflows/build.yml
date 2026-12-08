@@ -15,8 +15,23 @@ env:
 
 jobs:
   build:
-    name: Build x86_64 Linux
-    runs-on: ubuntu-latest
+    name: Build ${{ matrix.os }}
+    runs-on: ${{ matrix.runs-on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: x86_64 Linux
+            runs-on: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            artifact_name: ocean-x86_64-unknown-linux-gnu
+            package_deb: true
+          - os: x86_64 Windows
+            runs-on: windows-latest
+            target: x86_64-pc-windows-gnu
+            artifact_name: ocean-x86_64-pc-windows-gnu
+            package_deb: false
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,9 +39,10 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-unknown-linux-gnu
+          targets: ${{ matrix.target }}
 
       - name: Install dependencies (Ubuntu)
+        if: matrix.runs-on == 'ubuntu-latest'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -45,6 +61,7 @@ jobs:
             libfuse2
 
       - name: Install cargo-deb
+        if: matrix.package_deb == true
         run: cargo install cargo-deb
 
       - name: Cache cargo registry
@@ -57,29 +74,36 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build
-        run: cargo build --release --target x86_64-unknown-linux-gnu
+        run: cargo build --release --target ${{ matrix.target }}
 
       - name: Create release artifacts
         run: |
           mkdir -p release
-          cp target/x86_64-unknown-linux-gnu/release/ocean release/ocean-x86_64-unknown-linux-gnu
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp target/${{ matrix.target }}/release/ocean.exe release/${{ matrix.artifact_name }}.exe
+          else
+            cp target/${{ matrix.target }}/release/ocean release/${{ matrix.artifact_name }}
+          fi
           cd release
-          tar czf ocean-x86_64-unknown-linux-gnu.tar.gz ocean-x86_64-unknown-linux-gnu
-          sha256sum ocean-x86_64-unknown-linux-gnu.tar.gz > ocean-x86_64-unknown-linux-gnu.tar.gz.sha256
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            7z a ${{ matrix.artifact_name }}.zip ${{ matrix.artifact_name }}.exe
+          else
+            tar czf ${{ matrix.artifact_name }}.tar.gz ${{ matrix.artifact_name }}
+          fi
+          sha256sum * > sha256sums.txt
 
       - name: Build .deb package
+        if: matrix.package_deb == true
         run: |
-          cargo deb --target x86_64-unknown-linux-gnu --no-build --output release/
+          cargo deb --target ${{ matrix.target }} --no-build --output release/
           cd release
           DEB_FILE=$(ls *.deb)
           sha256sum "$DEB_FILE" > "${DEB_FILE}.sha256"
 
-
-
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ocean-x86_64-unknown-linux-gnu
+          name: ${{ matrix.artifact_name }}
           path: release/*
           retention-days: 30
 
