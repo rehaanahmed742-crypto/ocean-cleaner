@@ -86,7 +86,6 @@ jobs:
           [Desktop Entry]
           Name=Ocean Cleaner
           Exec=ocean
-          Icon=ocean
           Type=Application
           Categories=System;Utility;
           Terminal=true
