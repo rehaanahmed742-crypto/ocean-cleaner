@@ -1,0 +1,48 @@
+[package]
+name = "ocean"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Ocean Cleaner - A thorough Linux application uninstaller and system cleaner"
+repository = "https://github.com/rehaanahmed/ocean-cleaner"
+authors = ["Rehaan Ahmed <rehaanahmed.742@gmail.com>"]
+keywords = ["cleaner", "uninstaller", "system-tools", "linux"]
+categories = ["command-line-utilities", "system-tools"]
+
+[dependencies]
+clap = { version = "4.5", features = ["derive", "env"] }
+anyhow = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+walkdir = "2.5"
+dirs = "5.0"
+which = "6.0"
+regex = "1.10"
+chrono = { version = "0.4", features = ["serde"] }
+colored = "2.1"
+indicatif = "0.17"
+trash = "3.1"
+rayon = "1.10"
+sha2 = "0.10"
+hex = "0.4"
+
+# TUI
+ratatui = { version = "0.28", features = ["crossterm"] }
+crossterm = { version = "0.28", features = ["event-stream"] }
+tui-textarea = { version = "0.5", features = ["crossterm"] }
+
+[dev-dependencies]
+tempfile = "3.10"
+assert_cmd = "2.0"
+predicates = "3.0"
+
+[[bin]]
+name = "ocean"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"
+opt-level = "z"

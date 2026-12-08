@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Ocean Cleaner
+GenericName=System Cleaner
+Comment=Thorough Linux application uninstaller and system cleaner
+Exec=ocean
+Icon=ocean
+Terminal=true
+Type=Application
+Categories=System;Utility;Settings;
+Keywords=cleaner;uninstaller;system;maintenance;
+StartupNotify=false

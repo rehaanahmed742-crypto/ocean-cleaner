@@ -1,0 +1,18 @@
+Package: ocean-cleaner
+Version: 0.1.0
+Section: utils
+Priority: optional
+Architecture: amd64
+Maintainer: Rehaan Ahmed <rehaanahmed.742@gmail.com>
+Description: Ocean Cleaner - Thorough Linux application uninstaller and system cleaner
+ Ocean Cleaner is a powerful tool for completely removing applications from Linux
+ systems. It uninstalls packages and cleans up all associated configuration files,
+ caches, data directories, and orphaned files.
+ .
+ Features:
+ * Supports apt/dpkg, Flatpak, Snap, AppImage, Cargo, Go, pipx, npm packages
+ * Finds and removes orphaned configs, caches, empty directories, broken symlinks
+ * Interactive TUI for safe, visual cleaning
+ * Dry-run mode for safety
+ * Trash/backup before deletion
+Homepage: https://github.com/rehaanahmed/ocean-cleaner

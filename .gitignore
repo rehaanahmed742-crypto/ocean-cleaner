@@ -1,0 +1,44 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.deb
+*.rpm
+*.AppImage
+*.tar.gz
+*.sha256
+release/
+pkgbuild/
+rpmbuild/
+
+# TUI
+*.log
+
+# Test output
+coverage/
+*.profraw
+
+# Packaging temp
+*.AppDir/
+appimagetool-*.AppImage
+
+# Backup/trash (user data)
+/.trash/
+/backups/
+
+# Environment
+.env
+.env.local
