@@ -15,16 +15,8 @@ env:
 
 jobs:
   build:
-    name: Build ${{ matrix.target }}
+    name: Build x86_64 Linux
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: x86_64-unknown-linux-gnu
-            os: ubuntu-latest
-            artifact_name: ocean-x86_64-unknown-linux-gnu
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,7 +24,7 @@ jobs:
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: x86_64-unknown-linux-gnu
 
       - name: Install dependencies (Ubuntu)
         run: |
@@ -46,7 +38,6 @@ jobs:
             libappindicator3-dev \
             librsvg2-dev \
             patchelf \
-            rpm \
             dpkg-dev \
             file \
             wget \
@@ -54,9 +45,6 @@ jobs:
 
       - name: Install cargo-deb
         run: cargo install cargo-deb
-
-      - name: Install cargo-rpm
-        run: cargo install cargo-rpm
 
       - name: Cache cargo registry
         uses: actions/cache@v4
@@ -68,27 +56,21 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build
-        run: cargo build --release --target ${{ matrix.target }}
+        run: cargo build --release --target x86_64-unknown-linux-gnu
 
       - name: Create release artifacts
         run: |
           mkdir -p release
-          cp target/${{ matrix.target }}/release/ocean release/${{ matrix.artifact_name }}
+          cp target/x86_64-unknown-linux-gnu/release/ocean release/ocean-x86_64-unknown-linux-gnu
           cd release
-          tar czf ${{ matrix.artifact_name }}.tar.gz ${{ matrix.artifact_name }}
-          sha256sum ${{ matrix.artifact_name }}.tar.gz > ${{ matrix.artifact_name }}.tar.gz.sha256
+          tar czf ocean-x86_64-unknown-linux-gnu.tar.gz ocean-x86_64-unknown-linux-gnu
+          sha256sum ocean-x86_64-unknown-linux-gnu.tar.gz > ocean-x86_64-unknown-linux-gnu.tar.gz.sha256
 
       - name: Build .deb package
         run: |
-          cargo deb --target ${{ matrix.target }} --no-build --output release/
+          cargo deb --target x86_64-unknown-linux-gnu --no-build --output release/
           cd release
           sha256sum *.deb > *.deb.sha256
-
-      - name: Build .rpm package
-        run: |
-          cargo rpm build --target ${{ matrix.target }} --output release/
-          cd release
-          sha256sum *.rpm > *.rpm.sha256
 
       - name: Build AppImage
         run: |
@@ -97,7 +79,7 @@ jobs:
           chmod +x appimagetool-x86_64.AppImage
           
           mkdir -p ocean.AppDir/usr/bin
-          cp ${{ matrix.artifact_name }} ocean.AppDir/usr/bin/ocean
+          cp ocean-x86_64-unknown-linux-gnu ocean.AppDir/usr/bin/ocean
           
           cat > ocean.AppDir/ocean.desktop << 'EOF'
           [Desktop Entry]
@@ -117,13 +99,13 @@ jobs:
           EOF
           chmod +x ocean.AppDir/AppRun
           
-          ./appimagetool-x86_64.AppImage ocean.AppDir ocean-${{ matrix.artifact_name }}.AppImage
-          sha256sum ocean-${{ matrix.artifact_name }}.AppImage > ocean-${{ matrix.artifact_name }}.AppImage.sha256
+          ./appimagetool-x86_64.AppImage ocean.AppDir ocean-x86_64-unknown-linux-gnu.AppImage
+          sha256sum ocean-x86_64-unknown-linux-gnu.AppImage > ocean-x86_64-unknown-linux-gnu.AppImage.sha256
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact_name }}
+          name: ocean-x86_64-unknown-linux-gnu
           path: release/*
           retention-days: 30
 
