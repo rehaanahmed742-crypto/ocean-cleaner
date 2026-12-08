@@ -41,7 +41,8 @@ jobs:
             dpkg-dev \
             file \
             wget \
-            curl
+            curl \
+            libfuse2
 
       - name: Install cargo-deb
         run: cargo install cargo-deb
