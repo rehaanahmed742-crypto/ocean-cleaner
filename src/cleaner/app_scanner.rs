@@ -1,10 +1,9 @@
-use anyhow::{Result, Context};
+use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use walkdir::WalkDir;
 use which::which;
-use regex::Regex;
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

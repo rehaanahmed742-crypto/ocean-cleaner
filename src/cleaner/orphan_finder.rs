@@ -202,7 +202,7 @@ impl OrphanFinder {
 
         let known_apps = self.get_known_installed_apps()?;
 
-        for base in [config_base, data_base, cache_base, state_base] {
+        for base in [&config_base, &data_base, &cache_base, &state_base] {
             if base.exists() {
                 for entry in WalkDir::new(base).max_depth(1).into_iter().filter_map(|e| e.ok()) {
                     let path = entry.path();

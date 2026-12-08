@@ -1,11 +1,10 @@
 use clap::{Parser, Subcommand};
 use anyhow::Result;
-use std::path::PathBuf;
 
 mod cleaner;
 mod tui;
 
-use cleaner::{AppScanner, ArtifactFinder, OrphanFinder, Safety, Uninstaller, ScanResult, CleanPlan};
+use cleaner::{AppScanner, ArtifactFinder, OrphanFinder, Safety, Uninstaller, ScanResult};
 use tui::run_tui;
 
 #[derive(Parser)]
@@ -96,7 +95,7 @@ fn main() -> Result<()> {
 
     match cli.command {
         Commands::Scan { app, format } => {
-            let scanner = AppScanner::new();
+            let mut scanner = AppScanner::new();
             let finder = ArtifactFinder::new();
             let results = if let Some(app_name) = app {
                 vec![scanner.scan_app(&app_name)?]
@@ -116,7 +115,7 @@ fn main() -> Result<()> {
         }
 
         Commands::Uninstall { app, purge } => {
-            let scanner = AppScanner::new();
+            let mut scanner = AppScanner::new();
             let finder = ArtifactFinder::new();
             let result = scanner.scan_app(&app)?;
             let artifacts = finder.find_artifacts(&result)?;
@@ -152,7 +151,7 @@ fn main() -> Result<()> {
         }
 
         Commands::List { format } => {
-            let scanner = AppScanner::new();
+            let mut scanner = AppScanner::new();
             let apps = scanner.list_all()?;
             match format {
                 OutputFormat::Table => print_app_list(&apps),

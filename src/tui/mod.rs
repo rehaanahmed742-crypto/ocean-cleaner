@@ -13,7 +13,6 @@ use ratatui::{
     Terminal,
 };
 use std::io;
-use std::time::Duration;
 
 use crate::cleaner::{AppScanner, ArtifactFinder, OrphanFinder, Safety, ScanResult, Artifact};
 
