@@ -71,7 +71,8 @@ jobs:
         run: |
           cargo deb --target x86_64-unknown-linux-gnu --no-build --output release/
           cd release
-          sha256sum *.deb > *.deb.sha256
+          DEB_FILE=$(ls *.deb)
+          sha256sum "$DEB_FILE" > "${DEB_FILE}.sha256"
 
 
 
