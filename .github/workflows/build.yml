@@ -24,14 +24,6 @@ jobs:
           - target: x86_64-unknown-linux-gnu
             os: ubuntu-latest
             artifact_name: ocean-x86_64-unknown-linux-gnu
-          - target: aarch64-unknown-linux-gnu
-            os: ubuntu-latest
-            artifact_name: ocean-aarch64-unknown-linux-gnu
-            cross: true
-          - target: x86_64-unknown-linux-musl
-            os: ubuntu-latest
-            artifact_name: ocean-x86_64-unknown-linux-musl
-            cross: true
 
     steps:
       - name: Checkout
@@ -43,7 +35,6 @@ jobs:
           targets: ${{ matrix.target }}
 
       - name: Install dependencies (Ubuntu)
-        if: runner.os == 'Linux' && matrix.cross != true
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -61,11 +52,6 @@ jobs:
             wget \
             curl
 
-      - name: Install cross (for cross-compilation)
-        if: matrix.cross
-        run: |
-          cargo install cross --git https://github.com/cross-rs/cross
-
       - name: Install cargo-deb
         run: cargo install cargo-deb
 
@@ -81,13 +67,8 @@ jobs:
             target
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
-      - name: Build (native)
-        if: matrix.cross != true
+      - name: Build
         run: cargo build --release --target ${{ matrix.target }}
-
-      - name: Build (cross)
-        if: matrix.cross == true
-        run: cross build --release --target ${{ matrix.target }}
 
       - name: Create release artifacts
         run: |
@@ -98,21 +79,18 @@ jobs:
           sha256sum ${{ matrix.artifact_name }}.tar.gz > ${{ matrix.artifact_name }}.tar.gz.sha256
 
       - name: Build .deb package
-        if: matrix.target == 'x86_64-unknown-linux-gnu'
         run: |
           cargo deb --target ${{ matrix.target }} --no-build --output-dir release/
           cd release
           sha256sum *.deb > *.deb.sha256
 
       - name: Build .rpm package
-        if: matrix.target == 'x86_64-unknown-linux-gnu'
         run: |
           cargo rpm build --target ${{ matrix.target }} --output-dir release/
           cd release
           sha256sum *.rpm > *.rpm.sha256
 
       - name: Build AppImage
-        if: matrix.target == 'x86_64-unknown-linux-gnu'
         run: |
           cd release
           wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
@@ -138,10 +116,6 @@ jobs:
           exec "${HERE}/usr/bin/ocean" "$@"
           EOF
           chmod +x ocean.AppDir/AppRun
-          
-          # Create a simple icon
-          convert -size 256x256 xc:transparent -fill "#00BFFF" -draw "circle 128,128 128,20" ocean.AppDir/ocean.png 2>/dev/null || \
-            echo "ImageMagick not available, skipping icon"
           
           ./appimagetool-x86_64.AppImage ocean.AppDir ocean-${{ matrix.artifact_name }}.AppImage
           sha256sum ocean-${{ matrix.artifact_name }}.AppImage > ocean-${{ matrix.artifact_name }}.AppImage.sha256
@@ -186,18 +160,3 @@ jobs:
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  publish-packages:
-    name: Publish to Package Repositories
-    needs: release
-    runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/')
-    steps:
-      - name: Download artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: release
-          merge-multiple: true
-
-      # Add steps for publishing to AUR, Homebrew, Snap, Flatpak, etc.
-      # These would require additional configuration and secrets
