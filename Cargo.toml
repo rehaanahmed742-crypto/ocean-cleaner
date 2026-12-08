@@ -40,3 +40,14 @@ strip = true
 codegen-units = 1
 panic = "abort"
 opt-level = "z"
+
+[package.metadata.rpm]
+summary = "Ocean Cleaner - Thorough Linux application uninstaller and system cleaner"
+description = "Ocean Cleaner completely removes applications from Linux systems — not just the package, but all associated configuration files, caches, data directories, desktop entries, icons, systemd units, and orphaned files."
+license = "MIT"
+group = "Applications/System"
+changelog = "CHANGELOG.md"
+epoch = 0
+buildrequires = "cargo >= 1.70, rust >= 1.70"
+requires = "trash-cli"
+compression = "zstd"
