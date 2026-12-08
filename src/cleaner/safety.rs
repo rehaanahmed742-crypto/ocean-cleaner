@@ -12,14 +12,15 @@ pub struct BackupRecord {
     pub size: u64,
 }
 
+#[derive(Clone)]
 pub struct Safety {
     pub dry_run: bool,
     pub use_trash: bool,
     pub force: bool,
     pub verbose: bool,
-    trash_dir: PathBuf,
-    backup_log: PathBuf,
-    backups: Vec<BackupRecord>,
+    pub trash_dir: PathBuf,
+    pub backup_log: PathBuf,
+    pub backups: Vec<BackupRecord>,
 }
 
 impl Safety {

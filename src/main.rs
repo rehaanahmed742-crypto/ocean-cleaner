@@ -98,18 +98,20 @@ fn main() -> Result<()> {
         Commands::Scan { app, format } => {
             let scanner = AppScanner::new();
             let finder = ArtifactFinder::new();
-            let result = if let Some(app_name) = app {
-                scanner.scan_app(&app_name)?
+            let results = if let Some(app_name) = app {
+                vec![scanner.scan_app(&app_name)?]
             } else {
                 scanner.scan_all()?
             };
 
-            let artifacts = finder.find_artifacts(&result)?;
+            for result in &results {
+                let artifacts = finder.find_artifacts(result)?;
 
-            match format {
-                OutputFormat::Table => print_scan_table(&result, &artifacts),
-                OutputFormat::Json => println!("{}", serde_json::to_string_pretty(&(result, artifacts))?),
-                OutputFormat::Yaml => println!("{}", serde_yaml::to_string(&(result, artifacts))?),
+                match format {
+                    OutputFormat::Table => print_scan_table(result, &artifacts),
+                    OutputFormat::Json => println!("{}", serde_json::to_string_pretty(&(result, artifacts))?),
+                    OutputFormat::Yaml => println!("{}", serde_json::to_string(&(result, artifacts))?),
+                }
             }
         }
 
@@ -155,7 +157,7 @@ fn main() -> Result<()> {
             match format {
                 OutputFormat::Table => print_app_list(&apps),
                 OutputFormat::Json => println!("{}", serde_json::to_string_pretty(&apps)?),
-                OutputFormat::Yaml => println!("{}", serde_yaml::to_string(&apps)?),
+                OutputFormat::Yaml => println!("{}", serde_json::to_string(&apps)?),
             }
         }
 

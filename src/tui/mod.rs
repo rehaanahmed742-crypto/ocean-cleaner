@@ -7,7 +7,7 @@ use crossterm::{
 use ratatui::{
     backend::CrosstermBackend,
     layout::{Constraint, Direction, Layout, Rect},
-    style::{Color, Modifier, Style, Stylize},
+    style::{Color, Modifier, Style},
     text::{Line, Span, Text},
     widgets::{Block, Borders, List, ListItem, ListState, Paragraph, Tabs, Wrap},
     Terminal,
@@ -381,7 +381,7 @@ impl TuiApp {
             return Ok(());
         }
 
-        let uninstaller = crate::cleaner::Uninstaller::new(self.safety.clone());
+        let _uninstaller = crate::cleaner::Uninstaller::new(self.safety.clone());
         // Note: In real implementation, we'd need to handle the safety clone differently
         // For now, just show confirmation
         self.status_message = "Uninstall would run here. Implement confirm dialog.".to_string();
@@ -392,19 +392,5 @@ impl TuiApp {
         // Placeholder for confirmation dialog
         self.status_message = "Action confirmed (placeholder)".to_string();
         Ok(())
-    }
-}
-
-impl Clone for Safety {
-    fn clone(&self) -> Self {
-        Self {
-            dry_run: self.dry_run,
-            use_trash: self.use_trash,
-            force: self.force,
-            verbose: self.verbose,
-            trash_dir: self.trash_dir.clone(),
-            backup_log: self.backup_log.clone(),
-            backups: self.backups.clone(),
-        }
     }
 }

@@ -20,16 +20,11 @@ which = "6.0"
 regex = "1.10"
 chrono = { version = "0.4", features = ["serde"] }
 colored = "2.1"
-indicatif = "0.17"
-trash = "3.1"
-rayon = "1.10"
 sha2 = "0.10"
-hex = "0.4"
 
 # TUI
 ratatui = { version = "0.28", features = ["crossterm"] }
 crossterm = { version = "0.28", features = ["event-stream"] }
-tui-textarea = { version = "0.5", features = ["crossterm"] }
 
 [dev-dependencies]
 tempfile = "3.10"

@@ -23,6 +23,7 @@ pub enum OrphanKind {
     OrphanConfig,
     OrphanCache,
     OrphanLog,
+    OrphanData,
 }
 
 impl std::fmt::Display for OrphanKind {

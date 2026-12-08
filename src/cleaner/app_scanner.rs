@@ -111,7 +111,7 @@ impl AppScanner {
                 if parts.len() >= 2 {
                     let name = parts[0].to_string();
                     let version = parts[1].to_string();
-                    let description = parts.get(2).map(|s| s.to_string());
+                    let _description = parts.get(2).map(|s| s.to_string());
                     
                     // Get installed files
                     let files_output = Command::new("dpkg-query")
@@ -195,7 +195,7 @@ impl AppScanner {
                     let install_path = PathBuf::from(format!("/snap/{}/current", name));
                     
                     results.push(ScanResult {
-                        name,
+                        name: name.clone(),
                         source: PackageSource::Snap,
                         install_path,
                         version: Some(version),
