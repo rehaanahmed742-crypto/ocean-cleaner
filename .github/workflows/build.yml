@@ -80,7 +80,7 @@ jobs:
 
       - name: Build .deb package
         run: |
-          cargo deb --target ${{ matrix.target }} --no-build --output-dir release/
+          cargo deb --target ${{ matrix.target }} --no-build --output release/
           cd release
           sha256sum *.deb > *.deb.sha256
 
