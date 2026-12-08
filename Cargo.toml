@@ -51,4 +51,4 @@ epoch = 0
 buildrequires = "cargo >= 1.70, rust >= 1.70"
 requires = "trash-cli"
 compression = "zstd"
-targets = ["x86_64-unknown-linux-gnu"]
+targets = { x86_64-unknown-linux-gnu = [] }
