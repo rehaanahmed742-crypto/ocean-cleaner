@@ -73,34 +73,7 @@ jobs:
           cd release
           sha256sum *.deb > *.deb.sha256
 
-      - name: Build AppImage
-        run: |
-          cd release
-          wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
-          chmod +x appimagetool-x86_64.AppImage
-          
-          mkdir -p ocean.AppDir/usr/bin
-          cp ocean-x86_64-unknown-linux-gnu ocean.AppDir/usr/bin/ocean
-          
-          cat > ocean.AppDir/ocean.desktop << 'EOF'
-          [Desktop Entry]
-          Name=Ocean Cleaner
-          Exec=ocean
-          Type=Application
-          Categories=System;Utility;
-          Terminal=true
-          EOF
-          
-          cat > ocean.AppDir/AppRun << 'EOF'
-          #!/bin/sh
-          HERE="$(dirname "$(readlink -f "$0")")"
-          export PATH="${HERE}/usr/bin:${PATH}"
-          exec "${HERE}/usr/bin/ocean" "$@"
-          EOF
-          chmod +x ocean.AppDir/AppRun
-          
-          ./appimagetool-x86_64.AppImage ocean.AppDir ocean-x86_64-unknown-linux-gnu.AppImage
-          sha256sum ocean-x86_64-unknown-linux-gnu.AppImage > ocean-x86_64-unknown-linux-gnu.AppImage.sha256
+
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
