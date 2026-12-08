@@ -43,7 +43,7 @@ jobs:
           targets: ${{ matrix.target }}
 
       - name: Install dependencies (Ubuntu)
-        if: runner.os == 'Linux' && !matrix.cross
+        if: runner.os == 'Linux' && matrix.cross != true
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -82,11 +82,11 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build (native)
-        if: !matrix.cross
+        if: matrix.cross != true
         run: cargo build --release --target ${{ matrix.target }}
 
       - name: Build (cross)
-        if: matrix.cross
+        if: matrix.cross == true
         run: cross build --release --target ${{ matrix.target }}
 
       - name: Create release artifacts
