@@ -77,6 +77,7 @@ jobs:
         run: cargo build --release --target ${{ matrix.target }}
 
       - name: Create release artifacts
+        shell: bash
         run: |
           mkdir -p release
           if [ "${{ runner.os }}" = "Windows" ]; then
@@ -94,6 +95,7 @@ jobs:
 
       - name: Build .deb package
         if: matrix.package_deb == true
+        shell: bash
         run: |
           cargo deb --target ${{ matrix.target }} --no-build --output release/
           cd release
