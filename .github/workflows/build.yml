@@ -86,7 +86,7 @@ jobs:
 
       - name: Build .rpm package
         run: |
-          cargo rpm build --target ${{ matrix.target }} --output-dir release/
+          cargo rpm build --target ${{ matrix.target }} --output release/
           cd release
           sha256sum *.rpm > *.rpm.sha256
 
